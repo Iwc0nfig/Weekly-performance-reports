@@ -1,0 +1,53 @@
+# Every operational value of the weekly reports: host/port, URLs, timeouts, names and mappings.
+# Credentials never go here: they come from the env file named in [secrets] (see .env.example).
+# Relative paths resolve against the folder holding this file.
+# The API reads this file once when it starts: restart it after a change.
+
+[server]
+# python -m weekly_reports.api
+# NO authentication: anyone who can reach this port can send reports. Company network only.
+host = "0.0.0.0"
+port = 8420
+
+[secrets]
+# TEST_DB_SERVER, TEST_DB_USER, TEST_DB_PASSWORD, WHEELS_NEXT_API_KEY, WHEELS_NEXT_API_SECRET, LLAMA_API_KEY (optional)
+env_file = ".env"
+
+[run]
+out_dir = "out"   # each run writes its CSV and HTML to <out_dir>/<tenant id>/
+
+[db]
+# SQL Server (TEST_DB_SERVER in .env): the report procedures and the AI data.
+driver = "auto"   # "auto" = newest installed of ODBC Driver 18 / 17 for SQL Server, or a driver name
+connect_timeout_s = 15
+# env (API "env", --env) -> database. dev, the default, runs the procedures with @dev = 1 (dev tenant list);
+# prod with @dev = 0 (production tenant list).
+databases = { dev = "aidev", prod = "aiprod" }
+data_proc = "dbo.sproc_get_ai_data"              # rebuilds the week's rows for the tenant, returns the unprocessed ones
+record_proc = "dbo.sproc_update_aiuserdatatable"  # marks each person's row processed, with the sent report's commentary or none
+
+[wheels]
+# Wheels Next (QA; production has its own base URL). No trailing slash.
+base_url = "https://wheelsnext.example.com"
+timeout_s = 60
+priority = "normal"
+settings_provider = "public"
+
+[llm]
+# OpenAI-compatible chat API (llama.cpp). No trailing slash.
+base_url = "http://localhost:8081"
+model = "qwen3.8-flash-next"
+timeout_s = 180
+retries = 2          # extra tries when a reply isn't valid commentary JSON
+temperature = 0.3
+
+[logos]
+# Emails link both logos (Gmail doesn't show embedded ones). The client logo's link is
+# TenantDataTable.LogoUrl; no URL, or no image there, means no logo.
+box = [220, 48]               # client logo: shown no larger than this (max width, max height in px)
+url_timeout_s = 10            # downloading the client logo (to check it and get its size)
+footer_url = "https://wheels-assets.s3.eu-central-1.amazonaws.com/wheelsys.png"  # our footer logo
+footer_size = [160, 18]       # its size in the email: keep the image's aspect ratio (1833x211)
+# Our logo as a file: only attached to delayed emails of a tenant without a logo (workaround for a Wheels Next bug).
+dir = "logos"
+footer_file = "wheelsys.png"

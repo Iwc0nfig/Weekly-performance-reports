@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light only">
+<title>{{ subject }}</title>
+<style>:root{color-scheme:light only;supported-color-schemes:light only;}</style>
+<!--[if mso]><style>table,td,th,div,p,span,a{font-family:Segoe UI,Arial,sans-serif !important;}</style><![endif]-->
+</head>
+<body style="margin:0;padding:0;background:#eef1f5;">
+<div style="display:none;font-size:1px;line-height:1px;color:#eef1f5;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;" id="preheader">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eef1f5" style="background:#eef1f5;">
+<tr><td align="center" style="padding:28px 12px;font-family:{{ F }};">
+<!--[if mso]><table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" align="center"><tr><td style="font-family:{{ F }};"><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background:#ffffff;border:1px solid #dde2ea;border-radius:12px;color:#1f2937;">
+{% if test_recipient %}
+<tr><td bgcolor="#fff4d6" style="background:#fff4d6;color:#7a5a00;font-family:{{ F }};font-size:12px;padding:8px 32px;border-radius:12px 12px 0 0;">Test copy &mdash; intended for {{ test_recipient }}</td></tr>
+{% endif %}
+{% if logo_url %}
+<tr><td align="right" style="padding:20px 32px 0;background:#ffffff;text-align:right;font-family:{{ F }};{% if not test_recipient %}border-radius:12px 12px 0 0;{% endif %}">{% if logo_size %}<img src="{{ logo_url }}" alt="{{ brand_name }}" width="{{ logo_size[0] }}" height="{{ logo_size[1] }}" style="display:inline-block;width:{{ logo_size[0] }}px;height:{{ logo_size[1] }}px;border:0;outline:none;text-decoration:none;">{% else %}<img src="{{ logo_url }}" alt="{{ brand_name }}" height="48" style="display:inline-block;height:48px;width:auto;max-width:220px;border:0;outline:none;text-decoration:none;">{% endif %}</td></tr>
+{% endif %}
+<tr><td style="padding:30px 32px 34px;font-family:{{ F }};">
+<p style="margin:0 0 6px;font-size:16px;font-weight:600;color:#111827;">Dear {{ first_name }},</p>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#374151;">{{ intro }}</p>
+{% block content %}{% endblock %}
+</td></tr>
+<tr><td bgcolor="#f7f8fa" style="padding:18px 32px;background:#f7f8fa;border-top:1px solid #e3e7ee;border-radius:0 0 12px 12px;font-family:{{ F }};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle" style="vertical-align:middle;font-family:{{ F }};font-size:11px;color:#6b7280;line-height:1.6;">Note: Observations and Recommendations are AI generated and have not been reviewed by a human. If you see something off, please report it to your System Administrator.</td>
+{% if footer_logo %}<td align="right" valign="middle" width="{{ footer_logo[1][0] }}" style="vertical-align:middle;text-align:right;padding-left:24px;font-family:{{ F }};"><img src="{{ footer_logo[0] }}" alt="wheelsys.com" width="{{ footer_logo[1][0] }}" height="{{ footer_logo[1][1] }}" style="display:block;width:{{ footer_logo[1][0] }}px;height:{{ footer_logo[1][1] }}px;border:0;outline:none;text-decoration:none;"></td>{% endif %}
+</tr></table>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

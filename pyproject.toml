@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "weekly-reports"
+version = "0.1.0"
+description = "Weekly performance report emails from the Wheelsys database"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas>=2.2",
+    "pyodbc>=5.1",
+    "jinja2>=3.1",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "pillow>=10.0",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+weekly_reports = ["templates/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

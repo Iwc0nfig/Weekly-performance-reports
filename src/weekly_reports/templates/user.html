@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+{{ m.highlights(highlights) }}
+{{ m.heading("Your performance at a glance") }}
+{{ m.tiles(tiles) }}
+{{ m.commentary(commentary) }}
+{% endblock %}

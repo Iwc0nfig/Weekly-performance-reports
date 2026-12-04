@@ -1,0 +1,97 @@
+{% macro heading(text) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding:30px 0 10px;font-family:{{ F }};font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#1f2a44;border-bottom:2px solid #e3e7ee;">{{ text }}</td></tr>
+<tr><td height="14" style="height:14px;font-size:0;line-height:0;font-family:{{ F }};">&nbsp;</td></tr>
+</table>
+{%- endmacro %}
+
+{% macro highlights(items) -%}
+{% if items %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td height="20" style="height:20px;font-size:0;line-height:0;font-family:{{ F }};">&nbsp;</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+{% for h in items %}
+{% if not loop.first %}<td width="12" style="width:12px;min-width:12px;font-size:0;line-height:0;font-family:{{ F }};">&nbsp;</td>{% endif %}
+<td valign="top" width="{{ 49 if items|length == 2 else 100 }}%" bgcolor="{{ h.bg }}" style="background:{{ h.bg }};border-left:4px solid {{ h.color }};border-radius:6px;padding:12px 14px;font-family:{{ F }};">
+<div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:{{ h.color }};">{{ h.title }}</div>
+<div style="font-size:14px;font-weight:600;color:#111827;margin-top:4px;">{{ h.label }} <span style="color:{{ h.color }};white-space:nowrap;">{{ h.arrow }} {{ h.change }}</span></div>
+</td>
+{% endfor %}
+</tr>
+</table>
+{% endif %}
+{%- endmacro %}
+
+{% macro tiles(items) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{% for row in items|batch(3) %}
+<tr>
+{% for t in row %}
+{% if not loop.first %}<td width="10" style="font-size:0;line-height:0;font-family:{{ F }};">&nbsp;</td>{% endif %}
+<td width="32%" valign="top" bgcolor="#ffffff" style="background:#ffffff;border:1px solid #e3e7ee;border-top:3px solid {{ t.accent }};border-radius:8px;padding:14px 14px 16px;font-family:{{ F }};">
+<div style="font-size:11px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#6b7280;">{{ t.label }}</div>
+<div style="font-size:24px;font-weight:700;color:#111827;line-height:1.2;margin-top:6px;">{{ t.value }}</div>
+{% if t.change %}<div style="margin-top:10px;"><span style="display:inline-block;background:{{ t.bg }};color:{{ t.color }};font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;white-space:nowrap;">{{ t.arrow }} {{ t.change }}</span></div>{% endif %}
+</td>
+{% endfor %}
+</tr>
+{% if not loop.last %}<tr><td colspan="5" height="10" style="height:10px;font-size:0;line-height:0;font-family:{{ F }};">&nbsp;</td></tr>{% endif %}
+{% endfor %}
+</table>
+{% if show_change_note %}{{ change_note() }}{% endif %}
+{%- endmacro %}
+
+{# Cells pad 4px on the sides and a header breaks between its words ("Upsell / revenue"), so the KPI columns are
+   only as wide as their figures and the names get the room. An employee table has a Station column after the
+   name (WorkingStation) when anyone in it has a station. #}
+{% macro breakdown(columns, rows, total=None) -%}
+{% set station = rows | selectattr('station') | list | length > 0 %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-size:12px;">
+<tr>
+{% for h in columns %}<th align="{{ 'left' if loop.first else 'right' }}" valign="bottom" style="padding:9px 4px;background:#1f2a44;color:#ffffff;font-weight:600;vertical-align:bottom;font-family:{{ F }};{{ 'border-radius:6px 0 0 0;' if loop.first else '' }}{{ 'border-radius:0 6px 0 0;' if loop.last else '' }}">{% for w in h.split(' ') %}{% if not loop.first %}<br>{% endif %}{{ w }}{% endfor %}</th>{% if loop.first and station %}<th align="left" valign="bottom" style="padding:9px 4px;background:#1f2a44;color:#ffffff;font-weight:600;vertical-align:bottom;font-family:{{ F }};">Station</th>{% endif %}{% endfor %}
+</tr>
+{% for e in rows %}{{ table_row(e, '#f7f9fc' if loop.index is even else '#ffffff', station) }}{% endfor %}
+{% if total %}{{ table_row(total, '#ffffff', station, true) }}{% endif %}
+</table>
+{%- endmacro %}
+
+{% macro table_row(e, bg, station, total=false) -%}
+{% set edge = 'border-top:2px solid #1f2a44;' if total else 'border-bottom:1px solid #e3e7ee;' %}
+<tr bgcolor="{{ bg }}" style="background:{{ bg }};">
+<td align="left" valign="top" style="padding:9px 4px;{{ edge }}color:#1f2937;font-weight:{{ 700 if total else 600 }};vertical-align:top;font-family:{{ F }};">{{ e.name }}{% if not e.active %} <span style="font-size:11px;font-weight:400;color:#6b7280;">(inactive)</span>{% endif %}</td>
+{% if station %}<td align="left" valign="top" style="padding:9px 4px;{{ edge }}color:#1f2937;white-space:nowrap;vertical-align:top;font-family:{{ F }};">{{ e.station or '' }}</td>{% endif %}
+{% for c in e.cells %}<td align="right" valign="top" style="padding:9px 4px;{{ edge }}color:#1f2937;{{ 'font-weight:700;' if total else '' }}white-space:nowrap;vertical-align:top;font-family:{{ F }};">{{ c.value }}{% if c.change %}<div style="font-size:11px;font-weight:600;color:{{ c.color }};">{{ c.arrow }} {{ c.change }}</div>{% endif %}</td>{% endfor %}
+</tr>
+{%- endmacro %}
+
+{% macro note(text) -%}
+<div style="font-size:12px;color:#6b7280;margin-top:8px;">{{ text }}</div>
+{%- endmacro %}
+
+{% macro idle_note(count) -%}
+{% if count %}{{ note(count ~ " team member" ~ ('' if count == 1 else 's') ~ " had no recorded activity this week.") }}{% endif %}
+{%- endmacro %}
+
+{% macro change_note() -%}
+<div style="font-size:11px;color:#6b7280;margin:10px 2px 0;line-height:1.5;">Changes compare with the previous week ({{ prev_start }} – {{ prev_end }}). For check-out time, lower is better.</div>
+{%- endmacro %}
+
+{% macro commentary(c) -%}
+{{ heading("Observations") }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td bgcolor="#f5f7fb" style="background:#f5f7fb;border-left:4px solid #3b6ea5;border-radius:6px;padding:14px 18px;font-family:{{ F }};font-size:14px;line-height:1.65;color:#374151;">{{ c.observations }}</td></tr>
+</table>
+{{ heading("Recommendations") }}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+{% for r in c.recommendations %}
+<tr>
+<td width="36" valign="top" style="padding:0 0 12px;font-family:{{ F }};">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="24" height="24" align="center" valign="middle" bgcolor="#1f2a44" style="width:24px;height:24px;background:#1f2a44;border-radius:12px;color:#ffffff;font-family:{{ F }};font-size:12px;font-weight:700;line-height:24px;">{{ loop.index }}</td></tr></table>
+</td>
+<td valign="top" style="padding:2px 0 12px;font-family:{{ F }};font-size:14px;line-height:1.6;color:#374151;">{{ r }}</td>
+</tr>
+{% endfor %}
+</table>
+{%- endmacro %}

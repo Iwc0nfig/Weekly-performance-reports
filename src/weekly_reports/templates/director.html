@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+{{ m.highlights(highlights) }}
+{{ m.heading("All teams at a glance") }}
+{{ m.tiles(tiles) }}
+{% if own %}
+{{ m.heading("Your direct reports") }}
+{% if own.employees %}{{ m.breakdown(columns, own.employees, own.total) }}{% endif %}
+{{ m.idle_note(own.idle_count) }}
+{% endif %}
+{{ m.heading("Results by team") }}
+{% if team_rows %}{{ m.breakdown(team_columns, team_rows) }}{% endif %}
+{% if idle_teams %}{{ m.note(idle_teams) }}{% endif %}
+{% for s in sections %}
+{{ m.heading(s.title) }}
+{{ m.breakdown(columns, s.employees) }}
+{{ m.idle_note(s.idle_count) }}
+{% endfor %}
+{% if not show_change_note %}{{ m.change_note() }}{% endif %}
+{{ m.commentary(commentary) }}
+{% endblock %}

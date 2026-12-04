@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block content %}
+{{ m.highlights(highlights) }}
+{{ m.heading("Team performance at a glance") }}
+{{ m.tiles(tiles) }}
+{{ m.heading("Breakdown by employee") }}
+{{ m.breakdown(columns, employees) }}
+{% if not show_change_note %}{{ m.change_note() }}{% endif %}
+{{ m.idle_note(idle_count) }}
+{{ m.commentary(commentary) }}
+{% endblock %}
