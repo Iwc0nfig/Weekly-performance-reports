@@ -137,3 +137,7 @@ To regenerate the sample emails:
 ```powershell
 $env:PYTHONPATH = "src"; .venv\Scripts\python.exe docs\render_samples.py
 ```
+
+## License
+
+Source-available under the [Weekly-Reports Monetization-Restricted License 1.0](LICENSE). It's free for personal, educational, research and internal business use. Selling the software, or offering it as a paid hosted service, needs a separate commercial license. It's not an OSI-approved open-source license.
